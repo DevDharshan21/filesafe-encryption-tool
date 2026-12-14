@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local educational file encryption and decryption project.">
+  <title>File Encryption Tool</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('index') }}" aria-label="FileSafe home">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span>FileSafe <small>STUDENT PROJECT</small></span>
+      </a>
+      <nav class="top-actions">
+        <a class="history-link" href="{{ url_for('history') }}">Activity history</a>
+        <span class="local-badge"><span></span> Runs on this computer</span>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">PRIVATE BY DESIGN</p>
+      <h1>Protect a file.<br><span>Keep the key.</span></h1>
+      <p class="intro">Encrypt a file with a password, then decrypt it whenever you need it. Your password is never saved by this demo.</p>
+    </section>
+
+    <section class="workspace" aria-labelledby="form-title">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">FILE TOOL</p>
+          <h2 id="form-title">Choose an action</h2>
+        </div>
+        <span class="step-indicator">01 <i>/ 01</i></span>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="messages" aria-live="polite">
+            {% for category, message in messages %}
+              <p class="message {{ category }}">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('process_file') }}" method="post" enctype="multipart/form-data">
+        <fieldset class="choice-group">
+          <legend>What would you like to do?</legend>
+          <label class="choice-card">
+            <input type="radio" name="operation" value="encrypt" checked>
+            <span class="choice-icon" aria-hidden="true">↗</span>
+            <span><strong>Encrypt</strong><small>Lock a file with a password</small></span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="operation" value="decrypt">
+            <span class="choice-icon unlock" aria-hidden="true">↙</span>
+            <span><strong>Decrypt</strong><small>Restore a file using its password</small></span>
+          </label>
+        </fieldset>
+
+        <label class="field-label" for="file">Select your file</label>
+        <input class="file-input" id="file" name="file" type="file" required>
+        <p class="hint">Maximum file size: {{ max_file_mb }} MB.</p>
+
+        <label class="field-label" for="password">Password</label>
+        <input class="password-input" id="password" name="password" type="password" minlength="1" autocomplete="new-password" required placeholder="Use a strong password">
+        <p class="hint">Remember it: there is no password reset for encrypted files.</p>
+
+        <button class="submit-button" type="submit">Process file <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="security-note"><span aria-hidden="true">◆</span> Encryption uses AES-256-GCM. The app does not keep uploaded files after processing.</p>
+    </section>
+
+    <section class="dashboard" aria-labelledby="dashboard-title">
+      <div class="dashboard-heading">
+        <div><p class="eyebrow">YOUR ACTIVITY</p><h2 id="dashboard-title">Dashboard</h2></div>
+        <a class="history-link" href="{{ url_for('history') }}">View all history →</a>
+      </div>
+      <div class="stat-grid">
+        <article class="stat-card"><span>Total successful actions</span><strong>{{ dashboard.total }}</strong></article>
+        <article class="stat-card"><span>Files encrypted</span><strong>{{ dashboard.encrypted }}</strong></article>
+        <article class="stat-card"><span>Files decrypted</span><strong>{{ dashboard.decrypted }}</strong></article>
+      </div>
+      <div class="recent-heading"><h3>Recent activity</h3><span>Only file names and operation details are saved</span></div>
+      {% if dashboard.recent %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Action</th><th>File</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for item in dashboard.recent %}
+                <tr><td>{{ item.operation_type }}</td><td class="file-cell">{{ item.original_filename }}</td><td><span class="status {{ item.operation_status|lower }}">{{ item.operation_status }}</span></td><td>{{ item.created_at.replace('T', ' ') }} UTC</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty-history">No activity yet. Your successful and failed file operations will appear here.</p>
+      {% endif %}
+    </section>
+
+    <footer><span>FILESAFE · EDUCATIONAL PROJECT</span><span>LOCAL DEMO · DO NOT USE FOR HIGH-RISK DATA</span></footer>
+  </main>
+</body>
+</html>

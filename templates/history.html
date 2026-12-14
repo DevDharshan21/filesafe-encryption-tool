@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activity History · FileSafe</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark" aria-hidden="true">F</span><span>FileSafe <small>STUDENT PROJECT</small></span></a>
+      <a class="history-link" href="{{ url_for('index') }}">← Back to dashboard</a>
+    </header>
+    <section class="history-page">
+      <p class="eyebrow">LOCAL SQLITE RECORDS</p>
+      <h1 class="history-title">Activity history</h1>
+      <p class="intro">The app stores operation details only. It never stores file contents, passwords, or encryption keys.</p>
+      {% if operations %}
+        <div class="table-wrap history-table">
+          <table>
+            <thead><tr><th>Action</th><th>Input file</th><th>Output file</th><th>Size</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for item in operations %}
+                <tr><td>{{ item.operation_type }}</td><td class="file-cell">{{ item.original_filename }}</td><td class="file-cell">{{ item.encrypted_filename }}</td><td>{{ (item.file_size / 1024)|round(1) }} KB</td><td><span class="status {{ item.operation_status|lower }}">{{ item.operation_status }}</span></td><td>{{ item.created_at.replace('T', ' ') }} UTC</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty-history">No file operations have been recorded yet.</p>
+      {% endif %}
+    </section>
+    <footer><span>FILESAFE · EDUCATIONAL PROJECT</span><span>LOCAL DEMO · DO NOT USE FOR HIGH-RISK DATA</span></footer>
+  </main>
+</body>
+</html>
